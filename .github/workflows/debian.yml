@@ -54,6 +54,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Use archive repositories for bullseye
+        run: |
+          . /etc/os-release
+          if [ "$VERSION_CODENAME" = "bullseye" ]; then
+            grep -rlE 'deb\.debian\.org|security\.debian\.org|apt\.postgresql\.org' /etc/apt/sources.list /etc/apt/sources.list.d/ \
+              | xargs sed -i -E \
+                -e 's#(deb|security)\.debian\.org#archive.debian.org#' \
+                -e 's#http://apt\.postgresql\.org/pub/repos/apt#https://apt-archive.postgresql.org/pub/repos/apt#'
+            grep -rhE '^deb ' /etc/apt/sources.list /etc/apt/sources.list.d/ || true
+          fi
+
       - name: Install dependencies
         run: |
           apt update
