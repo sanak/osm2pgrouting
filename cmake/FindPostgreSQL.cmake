@@ -51,8 +51,8 @@ else(POSTGRESQL_INCLUDE_DIR AND POSTGRESQL_LIBRARIES)
     endif(POSTGRESQL_PG_CONFIG)
 
     find_library(POSTGRESQL_LIBRARIES NAMES pq libpq
-        ${T_POSTGRESQL_LIB_DIR}
         PATHS
+        ${T_POSTGRESQL_LIB_DIR}
 		/usr/pgsql-*/lib
         /usr/lib
         /usr/local/lib
