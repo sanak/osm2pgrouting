@@ -18,61 +18,34 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
+#ifndef SRC_CLASS_H_
+#define SRC_CLASS_H_
 
-#ifndef SRC_OSMDOCUMENTPARSERCALLBACK_H_
-#define SRC_OSMDOCUMENTPARSERCALLBACK_H_
-#pragma once
-
-#ifdef BOOST_NO_CXX11_NULLPTR
-#define nullptr NULL
-#endif
-
-
-#include <string.h>
-#include "./XMLParser.h"
+#include <boost/lexical_cast.hpp>
+#include <osm_elements/osm_element.hpp>
+#include <cassert>
+#include <map>
+#include <string>
+#include <vector>
 
 namespace osm2pgr {
 
-class OSMDocument;
-class Node;
-class Way;
-class Relation;
-
-/**
-    Parser callback for OSMDocument files
-*/
-class OSMDocumentParserCallback :
-  public xml::XMLParserCallback {
-    //! reference to a OSMDocument object
-    OSMDocument& m_rDocument;
-    //! current way, which will be parsed
-    // Way* m_pActWay;
-
-    virtual void StartElement(const char *name, const char** atts);
-
-    virtual void EndElement(const char* name);
-
+class Tag_value : public Element {
  public:
-    /**
-     *    Constructor
-     */
-    explicit OSMDocumentParserCallback(OSMDocument& doc) :
-        m_rDocument(doc),
-        last_node(nullptr),
-        last_way(nullptr),
-        last_relation(nullptr),
-        m_section(1) {
-    }
- private:
-    void show_progress();
+     Tag_value() = default;
+     Tag_value(const Tag_value &) = default;
+     /** @brief build it */
+     explicit Tag_value(const char ** attributes);
 
- private:
-    Node *last_node;
-    Way *last_way;
-    Relation* last_relation;
-    int m_section;
-};  // class OSMDocumentParserCallback
+
+     /** @brief get it */
+     inline int64_t id() const {return osm_id();}
+     std::string name() const;
+     std::string get(const std::string &str) const;
+     std::vector<std::string> export_values() const; 
+
+};
+
 
 }  // end namespace osm2pgr
-
-#endif  // SRC_OSMDOCUMENTPARSERCALLBACK_H_
+#endif  // SRC_CLASS_H_

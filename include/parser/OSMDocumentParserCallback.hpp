@@ -19,47 +19,60 @@
  ***************************************************************************/
 
 
-#ifndef SRC_CONFIGURATIONPARSERCALLBACK_H_
-#define SRC_CONFIGURATIONPARSERCALLBACK_H_
+#ifndef SRC_OSMDOCUMENTPARSERCALLBACK_H_
+#define SRC_OSMDOCUMENTPARSERCALLBACK_H_
 #pragma once
 
 #ifdef BOOST_NO_CXX11_NULLPTR
 #define nullptr NULL
 #endif
 
-#include <string.h>
-#include "XMLParser.h"
 
+#include <string.h>
+#include "./XMLParser.hpp"
 
 namespace osm2pgr {
 
-class Configuration;
-class Tag_key;
+class OSMDocument;
+class Node;
+class Way;
+class Relation;
 
 /**
-  Parser callback for configuration files
-  */
-class ConfigurationParserCallback : public xml::XMLParserCallback {
- public:
-    /**
-     *    Constructor
-     */
-    explicit ConfigurationParserCallback(Configuration& doc) :
-        m_config(doc),
-        m_current(nullptr) {
-        }
- private:
-    //! reference to a Configuration object
-    Configuration& m_config;
-
-    //! current type, which will be parsed
-    Tag_key* m_current;
+    Parser callback for OSMDocument files
+*/
+class OSMDocumentParserCallback :
+  public xml::XMLParserCallback {
+    //! reference to a OSMDocument object
+    OSMDocument& m_rDocument;
+    //! current way, which will be parsed
+    // Way* m_pActWay;
 
     virtual void StartElement(const char *name, const char** atts);
 
     virtual void EndElement(const char* name);
-};
 
-}  // namespace osm2pgr
+ public:
+    /**
+     *    Constructor
+     */
+    explicit OSMDocumentParserCallback(OSMDocument& doc) :
+        m_rDocument(doc),
+        last_node(nullptr),
+        last_way(nullptr),
+        last_relation(nullptr),
+        m_section(1) {
+    }
+ private:
+    void show_progress();
 
-#endif  // SRC_CONFIGURATIONPARSERCALLBACK_H_
+ private:
+    Node *last_node;
+    Way *last_way;
+    Relation* last_relation;
+    int m_section;
+};  // class OSMDocumentParserCallback
+
+}  // end namespace osm2pgr
+
+#endif  // SRC_OSMDOCUMENTPARSERCALLBACK_H_

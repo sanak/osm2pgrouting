@@ -18,34 +18,46 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
-#ifndef SRC_CLASS_H_
-#define SRC_CLASS_H_
 
-#include <boost/lexical_cast.hpp>
-#include <osm_elements/osm_element.h>
-#include <cassert>
+#ifndef SRC_TYPE_H_
+#define SRC_TYPE_H_
+
 #include <map>
+#include <cstdint>
+#include <cassert>
 #include <string>
-#include <vector>
+#include "./tag_value.hpp"
 
 namespace osm2pgr {
 
-class Tag_value : public Element {
+class Tag_key : Element {
  public:
-     Tag_value() = default;
-     Tag_value(const Tag_value &) = default;
-     /** @brief build it */
-     explicit Tag_value(const char ** attributes);
+    Tag_key() = default;
+    Tag_key(const Tag_key &) = default;
+    /** @brief build it
+     *    @param atts attributes read py the parser
+     */
+    explicit Tag_key(const char **atts);
+    void add_tag_value(const Tag_value &p_values);
 
 
-     /** @brief get it */
-     inline int64_t id() const {return osm_id();}
-     std::string name() const;
-     std::string get(const std::string &str) const;
-     std::vector<std::string> export_values() const; 
+    /* to have or not to have */
+    bool has(const Tag &tag, const std::string &str) const;
+    bool has_tag_value(const Tag &tag) const;
 
+    /* get it*/
+    std::string get(const Tag &tag, const std::string &str) const;
+    const Tag_value& tag_value(const Tag &tag) const;
+    inline int64_t id() const {return osm_id();}
+    inline std::string name() const {return get_attribute("name");}
+
+    /* used in the export function */
+    std::vector<std::vector<std::string>> rows(
+            const std::vector<std::string> &columns) const;
+
+ private:
+    std::map<std::string, Tag_value> m_Tag_values;
 };
 
-
-}  // end namespace osm2pgr
-#endif  // SRC_CLASS_H_
+}  // namespace osm2pgr
+#endif  // SRC_TYPE_H_

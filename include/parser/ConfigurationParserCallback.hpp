@@ -19,45 +19,47 @@
  ***************************************************************************/
 
 
-#ifndef SRC_TYPE_H_
-#define SRC_TYPE_H_
+#ifndef SRC_CONFIGURATIONPARSERCALLBACK_H_
+#define SRC_CONFIGURATIONPARSERCALLBACK_H_
+#pragma once
 
-#include <map>
-#include <cstdint>
-#include <cassert>
-#include <string>
-#include "./tag_value.h"
+#ifdef BOOST_NO_CXX11_NULLPTR
+#define nullptr NULL
+#endif
+
+#include <string.h>
+#include "XMLParser.hpp"
+
 
 namespace osm2pgr {
 
-class Tag_key : Element {
+class Configuration;
+class Tag_key;
+
+/**
+  Parser callback for configuration files
+  */
+class ConfigurationParserCallback : public xml::XMLParserCallback {
  public:
-    Tag_key() = default;
-    Tag_key(const Tag_key &) = default;
-    /** @brief build it
-     *    @param atts attributes read py the parser
+    /**
+     *    Constructor
      */
-    explicit Tag_key(const char **atts);
-    void add_tag_value(const Tag_value &p_values);
-
-
-    /* to have or not to have */
-    bool has(const Tag &tag, const std::string &str) const;
-    bool has_tag_value(const Tag &tag) const;
-
-    /* get it*/
-    std::string get(const Tag &tag, const std::string &str) const;
-    const Tag_value& tag_value(const Tag &tag) const;
-    inline int64_t id() const {return osm_id();}
-    inline std::string name() const {return get_attribute("name");}
-
-    /* used in the export function */
-    std::vector<std::string> values(
-            const std::vector<std::string> &columns) const;
-
+    explicit ConfigurationParserCallback(Configuration& doc) :
+        m_config(doc),
+        m_current(nullptr) {
+        }
  private:
-    std::map<std::string, Tag_value> m_Tag_values;
+    //! reference to a Configuration object
+    Configuration& m_config;
+
+    //! current type, which will be parsed
+    Tag_key* m_current;
+
+    virtual void StartElement(const char *name, const char** atts);
+
+    virtual void EndElement(const char* name);
 };
 
 }  // namespace osm2pgr
-#endif  // SRC_TYPE_H_
+
+#endif  // SRC_CONFIGURATIONPARSERCALLBACK_H_
